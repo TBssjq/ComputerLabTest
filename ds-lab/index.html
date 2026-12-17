@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>数据结构与算法刷题台 · 转专业笔试</title>
+<meta name="description" content="南京工业大学计信学院转专业笔试《数据结构与算法》刷题台：六章考点精讲、复杂度与过程分析、C 语言参考实现、120 分钟限时模考、错题本与速查手册。">
+<meta name="theme-color" content="#0a0b0f">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700;900&display=swap">
+<link rel="stylesheet" href="assets/study.css">
+<link rel="stylesheet" href="assets/c-extra.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+
+<div class="bg-mesh" aria-hidden="true"></div>
+<div class="bg-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="bg-grain" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="shell">
+    <a class="brand" href="#/">
+      <span class="brand-mark"><span>DS</span></span>
+      <span class="brand-txt"><b>数据结构与算法</b><small>DS ARENA · NJTECH</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a href="#/" data-nav="home">总览</a>
+      <a href="#/chapters" data-nav="chapters">章节</a>
+      <a href="#/practice" data-nav="practice">刷题</a>
+      <a href="#/exam" data-nav="exam">模考</a>
+      <a href="#/wrong" data-nav="wrong">错题<span class="badge-n" id="wrongBadge" hidden>0</span></a>
+      <a href="#/notes" data-nav="notes">笔记</a>
+      <a href="#/cheats" data-nav="cheats">速查</a>
+      <a href="#/leetcode" data-nav="leetcode">题单</a>
+      <a href="#/stats" data-nav="stats">统计</a>
+    </nav>
+    <div class="nav-right">
+      <a class="back-blog" href="../" aria-label="返回考试中心">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg>
+        <span>考试中心</span>
+      </a>
+      <button class="search-btn" id="searchBtn" type="button" aria-label="搜索全站">
+        <span>搜索题目与速查</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn theme-btn" id="themeBtn" type="button" aria-pressed="true" aria-label="切换主题">
+        <span class="theme-dot"></span><span class="theme-label">夜航</span>
+      </button>
+      <button class="icon-btn nav-burger" id="navBurger" type="button" aria-label="展开导航" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+  <div id="view"><div class="boot-loading">正在载入题库…</div></div>
+</main>
+<noscript><style>.boot-loading { display: none; }</style><p class="noscript-tip">本页需要启用 JavaScript 才能显示考点、刷题与模考。</p></noscript>
+
+<footer class="foot">
+  <div class="shell">
+    <p>《数据结构与算法》· 大纲六章 · 依据 2027 年转专业笔试科目考试大纲整理</p>
+    <div class="foot-links">
+      <a href="#/chapters">章节考点</a>
+      <a href="#/practice">刷题训练</a>
+      <a href="#/exam">限时模考</a>
+      <a href="#/wrong">错题本</a>
+      <a href="#/cheats">速查手册</a>
+      <a href="#/stats">学习统计</a>
+    </div>
+  </div>
+</footer>
+
+<div class="search-overlay" id="search" role="dialog" aria-modal="true" aria-label="全站搜索"></div>
+<div class="drawer" id="drawer"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/data/ch01.js"></script>
+<script src="assets/data/ch02.js"></script>
+<script src="assets/data/ch03.js"></script>
+<script src="assets/data/ch04.js"></script>
+<script src="assets/data/ch05.js"></script>
+<script src="assets/data/ch06.js"></script>
+<script src="assets/data/cheats.js"></script>
+<script src="assets/data/leetcode.js"></script>
+<script src="assets/data/course.js"></script>
+<script src="assets/hl.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/views.js"></script>
+<script src="assets/quiz.js"></script>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/fx.js"></script>
+</body>
+</html>

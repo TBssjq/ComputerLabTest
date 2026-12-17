@@ -2,6 +2,12 @@
 (function () {
   'use strict';
   var A = window.App, esc = A.esc;
+  var C = window.CCOURSE || {};
+  function fill(tpl, vars) {
+    return String(tpl == null ? '' : tpl).replace(/\{(\w+)\}/g, function (m, k) {
+      return vars && vars[k] !== undefined ? vars[k] : m;
+    });
+  }
 
   function chById(id) {
     return A.CHAPTERS.filter(function (c) { return c.id === Number(id); })[0];
@@ -126,7 +132,7 @@
     var s = A.lcStats();
     var html = '<div class="shell page"><div class="page-head rv">' +
       '<div class="page-kicker">LEETCODE · 配套题单</div><h1 class="page-title">配套 <em>LeetCode 题单</em></h1>' +
-      '<p class="page-sub">按本站十一章分组，共 ' + s.total + ' 题（简单 ' + s.byDiff[1].total + ' · 中等 ' + s.byDiff[2].total + ' · 困难 ' + s.byDiff[3].total + '）。每题标注对应考点与一句提示，点击题目直达 leetcode.cn，C 语言可直接提交。刷完点「未刷」标记为已 AC，进度保存在本机。</p></div>' +
+      '<p class="page-sub">' + fill(C.lc && C.lc.desc, { total: s.total, easy: s.byDiff[1].total, medium: s.byDiff[2].total, hard: s.byDiff[3].total }) + '</p></div>' +
       '<div class="lc-summary rv" id="lcSummary">' + lcSummaryHtml() + '</div>' +
       '<div class="toolbar rv">' +
       '<input class="inp grow" id="lcQ" type="search" placeholder="搜索题号、标题、考点或提示（如 链表、位运算、二分）" value="' + esc(lcUI.q) + '">' +
@@ -173,21 +179,23 @@
         '<div class="row-acts"><a class="btn btn--sm" href="#/chapter/' + x.e.ch.id + '">看考点</a></div></div>';
     }).join('') + '</div>' : '<div class="empty"><h3>错题本是空的</h3><p>做错的题会自动收进来，重练答对后自动移出。先去刷一组题。</p><a class="btn btn--primary" href="#/practice">开始刷题</a></div>';
 
-    var archive =
-      '<div class="due-row" style="--hue:#3d5afe"><span class="due-dot"></span><span class="due-name">考试方式<small>线下笔试 · 计信学院转专业</small></span><span class="due-time">闭卷</span></div>' +
-      '<div class="due-row" style="--hue:#00c2a8"><span class="due-dot"></span><span class="due-name">考试时长<small>满分 100 分</small></span><span class="due-time">120 分钟</span></div>' +
-      '<div class="due-row" style="--hue:#ffb020"><span class="due-dot"></span><span class="due-name">题型<small>编程题或填空题</small></span><span class="due-time">100 分</span></div>' +
-      '<div class="due-row" style="--hue:#ff2d78"><span class="due-dot"></span><span class="due-name">大纲范围<small>十章 + 文件操作（原大纲编号「十二」）</small></span><span class="due-time">' + A.CHAPTERS.length + ' 章</span></div>' +
-      '<div class="due-row" style="--hue:var(--cyan)"><span class="due-dot"></span><span class="due-name">题库总量<small>其中难度 ★★★★ 及以上 ' + hardTotal + ' 题</small></span><span class="due-time">' + A.TOTAL + ' 题</span></div>';
+    var arcVars = { chapters: A.CHAPTERS.length, total: A.TOTAL, hard: hardTotal };
+    var archive = (C.archive || []).map(function (r) {
+      return '<div class="due-row" style="--hue:' + r.hue + '"><span class="due-dot"></span>' +
+        '<span class="due-name">' + esc(r.name) + '<small>' + esc(fill(r.small, arcVars)) + '</small></span>' +
+        '<span class="due-time">' + esc(fill(r.time, arcVars)) + '</span></div>';
+    }).join('');
+    var hero = C.hero || {};
+    var hLines = hero.lines || ['', '', ''];
 
     var html =
       '<section class="hero"><canvas id="heroCanvas" aria-hidden="true"></canvas><div class="shell">' +
       '<div class="hero-grid"><div>' +
-      '<span class="hero-eyebrow"><i></i>南京工业大学 · 转专业笔试 · 程序设计语言（C）</span>' +
-      '<h1 class="hero-title"><span class="g1">把指针走通</span><br><span class="g2">把陷阱踩平</span><br><span class="g3">把每一分拿稳</span></h1>' +
-      '<p class="hero-desc">按 2027 年转专业笔试大纲整理的十一章高难题库：读程序写输出、未定义行为、求值顺序、内存布局与手写编程题。这里不考背诵——考的是把每一行代码在脑子里跑一遍的硬功夫。</p>' +
+      '<span class="hero-eyebrow"><i></i>' + esc(hero.eyebrow || '') + '</span>' +
+      '<h1 class="hero-title"><span class="g1">' + esc(hLines[0]) + '</span><br><span class="g2">' + esc(hLines[1]) + '</span><br><span class="g3">' + esc(hLines[2]) + '</span></h1>' +
+      '<p class="hero-desc">' + esc(hero.desc || '') + '</p>' +
       '<div class="hero-cta"><a class="btn btn--primary" href="#/practice">开始刷题</a>' +
-      '<a class="btn" href="#/chapters">浏览十一章考点</a>' +
+      '<a class="btn" href="#/chapters">' + esc(hero.ctaChapters || '章节考点') + '</a>' +
       '<a class="btn btn--ghost" href="#/exam">120 分钟模考</a></div>' +
       '</div><div class="hero-panel"><h3>考试档案</h3>' + archive + '</div></div>' +
       '<div class="stat-strip">' +
@@ -199,7 +207,7 @@
 
       '<div class="shell page">' +
       (A.memoryOnly ? '<div class="notice">当前浏览器禁止本地存储，本次练习进度只保留在内存中，关闭页面后不会保存。学习内容本身不受影响。</div>' : '') +
-      '<div class="sec-head rv"><div><h2>十一章进度</h2><p>编号与考试大纲一一对应，点进任意一章先看考点再刷题</p></div><a class="btn btn--sm" href="#/chapters">全部章节</a></div>' +
+      '<div class="sec-head rv"><div><h2>' + esc((C.progress || {}).title || '章节进度') + '</h2><p>' + esc((C.progress || {}).desc || '') + '</p></div><a class="btn btn--sm" href="#/chapters">全部章节</a></div>' +
       '<div class="grid grid--4">' + A.CHAPTERS.map(chapterCard).join('') + '</div>' +
 
       '<div class="sec-head rv"><div><h2>最近错的题</h2><p>错题本自动记录，重练答对后自动移出</p></div><a class="btn btn--sm" href="#/wrong">打开错题本</a></div>' +
@@ -208,7 +216,7 @@
       '<a class="lc-entry rv" href="#/leetcode">' +
       '<span class="lc-entry-mark" aria-hidden="true">LC</span>' +
       '<span class="lc-entry-body"><span class="lc-entry-kicker">LEETCODE · 配套题单</span>' +
-      '<strong>按十一章分组的 ' + lcs.total + ' 道 LeetCode 题</strong>' +
+      '<strong>' + esc(fill((C.lc || {}).entryTitle || '按章节分组的 {total} 道 LeetCode 题', { total: lcs.total })) + '</strong>' +
       '<span>简单 ' + lcs.byDiff[1].total + ' · 中等 ' + lcs.byDiff[2].total + ' · 困难 ' + lcs.byDiff[3].total + ' · 已 AC ' + lcs.done + ' 题 · 点击直达 leetcode.cn</span></span>' +
       '<span class="lc-entry-arrow" aria-hidden="true">→</span></a>' +
 
@@ -217,7 +225,7 @@
       stepCard(1, '#f5a524', '读考点', '每章先列大纲原文要求，再把易错点、求值规则和代码示例讲透。', '#/chapter/1') +
       stepCard(2, '#3d5afe', '刷题', '右侧随时调章节、难度下限、题型、顺序。答完立刻判定并给逐项解析。', '#/practice') +
       stepCard(3, '#ff2d78', '错题攻坚', '错题自动归集，可按章筛选、批量重练、查看完整解析与参考实现。', '#/wrong') +
-      stepCard(4, '#06b6d4', '模考与速查', '120 分钟限时组卷、答题卡、自动判分；考前扫一遍优先级表与陷阱清单。', '#/exam') +
+      stepCard(4, '#06b6d4', '模考与速查', C.step4 || '120 分钟限时组卷、答题卡、自动判分；考前扫一遍速查清单。', '#/exam') +
       '</div></div>';
 
     A.render(html);
@@ -247,8 +255,8 @@
   var chSort = 'id';
   function chapters() {
     var html = '<div class="shell page"><div class="page-head rv">' +
-      '<div class="page-kicker">CHAPTERS · 大纲对照</div><h1 class="page-title">十一章<em>考点地图</em></h1>' +
-      '<p class="page-sub">章节顺序与考试大纲完全一致：程序结构 → 数据类型与运算 → 基本语句 → 选择 → 循环 → 数组 → 函数 → 编译预处理 → 指针 → 结构体与共同体 → 文件操作。大纲原编号在「十」之后直接跳到「十二」，本站保留原编号便于对照。</p></div>' +
+      '<div class="page-kicker">CHAPTERS · 大纲对照</div><h1 class="page-title">' + ((C.chapters || {}).titleHtml || '章节<em>考点地图</em>') + '</h1>' +
+      '<p class="page-sub">' + esc((C.chapters || {}).desc || '') + '</p></div>' +
       '<div class="toolbar rv"><span class="ctrl-label" style="margin:0">排序</span>' +
       '<div class="seg" id="chSort">' +
       [['id', '大纲顺序'], ['count', '题量'], ['diff', '难度'], ['progress', '练习进度']].map(function (x) {
@@ -633,7 +641,7 @@
         return '<option value="' + c.id + '"' + (Number(chId) === c.id ? ' selected' : '') + '>' + c.id + ' · ' + esc(c.title) + '</option>';
       }).join('') + '</select></div>' +
       '<div class="ctrl"><div class="ctrl-label"><span>标题</span></div>' +
-      '<input class="inp" id="neTitle" type="text" value="' + esc(title) + '" placeholder="例如：指针与数组的区别"></div>' +
+      '<input class="inp" id="neTitle" type="text" value="' + esc(title) + '" placeholder="' + esc(C.notePlaceholder || '') + '"></div>' +
       '<div class="ctrl"><div class="ctrl-label"><span>正文</span></div>' +
       '<textarea class="inp" id="neBody" style="min-height:220px" placeholder="写下你的理解、口诀或错因…">' + esc(body) + '</textarea></div>' +
       '<div class="q-actions"><button class="btn btn--primary" type="button" id="neSave">保存笔记</button>' +
@@ -667,11 +675,11 @@
   function exportNotes() {
     var list = noteList();
     if (!list.length) { A.toast('没有可导出的笔记'); return; }
-    var text = '# C 语言刷题台 · 笔记\n\n导出时间：' + A.dateText(Date.now()) + '\n\n' + list.map(function (n) {
+    var text = '# ' + (C.noteExportTitle || '刷题台 · 笔记') + '\n\n导出时间：' + A.dateText(Date.now()) + '\n\n' + list.map(function (n) {
       var ch = chById(n.ch);
       return '## ' + (n.title || '未命名笔记') + '\n\n> 第 ' + n.ch + ' 章 ' + (ch ? ch.title : '') + ' · ' + A.dateText(n.at) + '\n\n' + (n.body || '') + '\n';
     }).join('\n---\n\n');
-    A.download('C语言刷题笔记.md', text, 'text/markdown');
+    A.download(C.noteExportFile || '刷题笔记.md', text, 'text/markdown');
     A.toast('已导出 ' + list.length + ' 条笔记');
   }
 
@@ -682,8 +690,8 @@
     var nav = groups.map(function (g) { return '<a href="#/cheats" data-jump="cheat-' + g.id + '">' + esc(g.title) + '</a>'; }).join('');
     var html = '<div class="shell page"><div class="page-head rv">' +
       '<div class="page-kicker">CHEAT SHEET</div><h1 class="page-title">考前<em>速查手册</em></h1>' +
-      '<p class="page-sub">运算符优先级、格式化占位符、文件函数、宏陷阱、未定义行为清单与声明读法。输入关键词可即时过滤表格行。</p></div>' +
-      '<div class="toolbar rv"><input class="inp grow" id="cheatFilter" type="search" placeholder="过滤速查条目，例如 sizeof、fopen、优先级、printf"></div>' +
+      '<p class="page-sub">' + esc((C.cheats || {}).desc || '') + '</p></div>' +
+      '<div class="toolbar rv"><input class="inp grow" id="cheatFilter" type="search" placeholder="' + esc((C.cheats || {}).placeholder || '') + '"></div>' +
       '<nav class="cheat-nav rv" aria-label="速查分组">' + nav + '</nav>' +
       groups.map(function (g) {
         return '<section class="cheat-sec rv" id="cheat-' + g.id + '" style="--hue:' + g.hue + '"><div class="k">' + esc(g.kicker) + '</div>' +
@@ -789,7 +797,7 @@
       '<div class="grid grid--2">' +
       '<div class="q-card rv" style="--hue:#3d5afe"><h3 style="margin-bottom:.8rem">各章掌握度</h3>' + chRows + '</div>' +
       '<div class="q-card rv" style="--hue:#ff2d78"><h3 style="margin-bottom:.8rem">难度分布（已练 / 总量 · 正确率）</h3>' + diffRows +
-      '<p class="page-sub" style="font-size:.78rem;margin-top:.6rem">难度 4–5 星是拉开差距的部分：未定义行为、指针算术、宏展开、内存对齐与文件边界。</p></div>' +
+      '<p class="page-sub" style="font-size:.78rem;margin-top:.6rem">' + esc(C.statsNote || '') + '</p></div>' +
       '</div>' +
 
       '<div class="grid grid--2" style="margin-top:1.1rem">' +
@@ -808,14 +816,14 @@
       '<div class="q-card rv" style="--hue:#8b5cf6"><div class="q-actions" style="margin-top:0">' +
       '<button class="btn btn--sm btn--primary" type="button" id="stExport">导出学习数据 JSON</button>' +
       '<button class="btn btn--sm btn--danger" type="button" id="stReset">清空全部记录</button>' +
-      '<span class="pill">存储键 ' + esc('c-arena-study-v1') + '</span></div>' +
+      '<span class="pill">存储键 ' + esc(A.KEY) + '</span></div>' +
       '<p class="page-sub" style="font-size:.8rem;margin-top:.7rem">导出内容包含作答记录、错题本、笔记、模考成绩与设置，可留作备份。</p></div>' +
       '</div>';
 
     A.render(html);
 
     document.getElementById('stExport').addEventListener('click', function () {
-      A.download('c-arena-progress-' + A.dateText(Date.now()).slice(0, 10) + '.json', JSON.stringify({ v: 1, at: Date.now(), state: A.state }, null, 2), 'application/json');
+      A.download((C.exportPrefix || 'study') + '-progress-' + A.dateText(Date.now()).slice(0, 10) + '.json', JSON.stringify({ v: 1, at: Date.now(), state: A.state }, null, 2), 'application/json');
       A.toast('已导出学习数据');
     });
     document.getElementById('stReset').addEventListener('click', function () {
@@ -870,7 +878,7 @@
   function openSearch() {
     var host = document.getElementById('search');
     host.innerHTML = '<div class="search-scrim" data-sclose></div><div class="search-box">' +
-      '<input class="search-input" id="sInput" type="search" placeholder="搜索题目、考点、速查（如 指针、sizeof、宏、fopen）…" autocomplete="off">' +
+      '<input class="search-input" id="sInput" type="search" placeholder="' + esc((C.search || {}).placeholder || '搜索题目、考点、速查…') + '" autocomplete="off">' +
       '<div class="search-results" id="sResults"></div>' +
       '<div class="search-foot"><span>↑↓ 选择</span><span>Enter 打开</span><span>Esc 关闭</span><span id="sCount"></span></div></div>';
     host.classList.add('is-on');
@@ -905,7 +913,7 @@
     searchCur = 0;
     var host = document.getElementById('sResults');
     document.getElementById('sCount').textContent = searchHits.length + ' 条结果';
-    if (!searchHits.length) { host.innerHTML = '<div class="empty" style="border:0"><h3>没有找到</h3><p>试试「指针」「sizeof」「宏」「fopen」「switch」。</p></div>'; return; }
+    if (!searchHits.length) { host.innerHTML = '<div class="empty" style="border:0"><h3>没有找到</h3><p>' + esc((C.search || {}).empty || '换个关键词试试。') + '</p></div>'; return; }
     host.innerHTML = searchHits.map(function (h, i) {
       return '<a class="sr-item' + (i === 0 ? ' is-cur' : '') + '" style="--hue:' + h.hue + '" href="' + h.href + '" data-i="' + i + '">' +
         '<div class="sr-kind">' + esc(h.kind) + '</div><div class="sr-title">' + esc(h.title) + '</div>' +

@@ -1,10 +1,11 @@
-/* C 语言刷题台 · 核心：状态、路由、判定、渲染工具 */
+/* 刷题台 · 核心：状态、路由、判定、渲染工具（课程差异由 window.CCOURSE 提供） */
 window.App = (function () {
   'use strict';
 
+  var C = window.CCOURSE || {};
   var D = window.CDATA || { chapters: [], cheats: [] };
   var LETTERS = 'ABCDEFGH';
-  var KEY = 'c-arena-study-v1';
+  var KEY = C.key || 'c-arena-study-v1';
 
   var CHAPTERS = (D.chapters || []).slice().sort(function (a, b) { return a.id - b.id; });
   var QMAP = new Map();
@@ -400,7 +401,7 @@ window.App = (function () {
   }
 
   return {
-    D: D, CHAPTERS: CHAPTERS, QMAP: QMAP, TOTAL: TOTAL, LETTERS: LETTERS,
+    D: D, CHAPTERS: CHAPTERS, QMAP: QMAP, TOTAL: TOTAL, LETTERS: LETTERS, KEY: KEY,
     state: state, save: save, memoryOnly: memoryOnly,
     esc: esc, norm: norm, judge: judge, blankOk: blankOk,
     answerText: answerText, correctText: correctText, typeName: typeName, diffHtml: diffHtml,

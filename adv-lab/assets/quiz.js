@@ -393,7 +393,8 @@
 
   function exportSet() {
     if (!P.pool.length) { A.toast('当前没有题目可导出'); return; }
-    var text = '# C 语言练习卷 · ' + A.dateText(Date.now()) + '\n\n' + P.pool.map(function (x, i) {
+    var CC = window.CCOURSE || {};
+    var text = '# ' + (CC.examExportTitle || '练习卷') + ' · ' + A.dateText(Date.now()) + '\n\n' + P.pool.map(function (x, i) {
       var q = x.q;
       var body = '## ' + (i + 1) + '. （第 ' + x.ch.id + ' 章 第 ' + q.n + ' 题 · ' + A.typeName(q.type) + ' · 难度 ' + (q.diff || 3) + '★）\n\n' + q.stem + '\n\n';
       if (q.code) body += '```c\n' + q.code + '\n```\n\n';
@@ -402,7 +403,7 @@
       if (q.type === 'code' && q.solution) body += '\n```c\n' + q.solution + '\n```\n';
       return body;
     }).join('\n---\n\n');
-    A.download('C语言练习卷.md', text, 'text/markdown');
+    A.download(CC.examExportFile || '练习卷.md', text, 'text/markdown');
     A.toast('已导出 ' + P.pool.length + ' 道题');
   }
 
