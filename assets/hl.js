@@ -33,6 +33,12 @@ window.CHL = (function () {
       if (c === '\n') { out += '\n'; i++; continue; }
       if (c === ' ' || c === '\t' || c === '\r') { out += c; i++; continue; }
 
+      /* 预处理行里 <...> 的占位符要原样穿过高亮，否则中间的序号会被当成数字包进 <span>，导致占位符无法还原 */
+      if (c === '\u0001') {
+        var mk = src.indexOf('\u0002', i + 1);
+        if (mk >= 0) { out += src.slice(i, mk + 1); i = mk + 1; continue; }
+      }
+
       if (c === '/' && src[i + 1] === '/') {
         var j = src.indexOf('\n', i); if (j < 0) j = n;
         out += span('t-com', src.slice(i, j)); i = j; continue;
